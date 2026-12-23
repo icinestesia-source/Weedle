@@ -708,6 +708,20 @@ main.anatomical figure.botanical :is(#sensory,#guides){visibility:visible;opacit
  #tree .twig{min-width:85px;padding-inline:7px}
  #tree .dense .twig{min-width:109px;grid-template-columns:29px minmax(max-content,1fr)}
 }
+
+/* Let long sibling lists scroll independently of the focal flower. */
+#tree .branches>ul.dense{
+ grid-template-columns:repeat(var(--cols),max-content);
+ grid-auto-rows:56px;align-content:start;max-height:var(--sibling-height);
+ overflow:auto;overscroll-behavior:contain;scrollbar-width:none
+}
+#tree .branches:has(>ul.dense){position:relative}
+#tree .branches:has(>ul.dense):before{
+ content:'';position:absolute;left:50%;top:0;height:12px;border-left:1px solid #a7cf8e80
+}
+#tree .branches>ul.dense:before{display:none}
+#tree .dense .twig{width:100%;min-width:125px}
+@media(max-width:600px){#tree .dense .twig{min-width:105px}}
 </style>
 
 <section><footer class=mast><strong><svg viewBox="0 0 40 40"><path d="M20 37Q11 17 20 1Q29 17 20 37M17 36Q2 30 1 10Q15 18 17 36M23 36Q38 30 39 10Q25 18 23 36M13 37Q4 38 0 27ZM27 37Q36 38 40 27Z"/></svg>Weedle</strong><button id=refine onclick="refine()" aria-label="Filter and sort collection" title="Filter and sort"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button><input id=quick type=search placeholder="Search" onkeydown="if(event.key==='ArrowDown')browse(this.value)" aria-label="Search the collection" autocomplete=off><h2>The collection</h2><button id=more class=pill onclick="moreProfiles()">More →</button><div class=steps><small id=count aria-live=polite></small>　<button onclick="step(-1)" aria-label="Previous">←</button><button onclick="step(1)" aria-label="Next">→</button></div><button class=aboutBtn aria-label="About" onclick="showAbout()">About</button><button id=historyBtn onclick="location.hash='history'">History</button><button class="pill bright" onclick="openWheel()">Wheel</button></footer><div id=strip></div><div hidden id=empty>No matching varieties. <button class=link onclick="clearQuick()">Clear search</button></div></section>
@@ -1211,11 +1225,17 @@ function fitTree(){
  if(!p.clientWidth||!p.clientHeight||!map.children.length)return
  // Keep dense siblings together. Nested branches retain their own connecting lines.
  for(const list of map.querySelectorAll('.branches>ul')){
-  const n=list.children.length,compact=n>Math.max(3,Math.floor((p.clientWidth-20)/110))&&!list.querySelector('ul')
+  const n=list.children.length,compact=n>Math.max(2,Math.min(3,Math.floor((p.clientWidth-20)/130)))&&!list.querySelector('ul')
   list.classList.toggle('dense',compact)
   if(compact){
-   const cols=Math.max(3,Math.round(Math.sqrt(n*p.clientWidth/Math.max(1,p.clientHeight))))
-   list.style.setProperty('--cols',Math.ceil(n/Math.ceil(n/cols)))
+   const cols=p.clientWidth>=560?3:2
+   list.style.setProperty('--cols',cols)
+   list.style.setProperty('--sibling-height',Math.min(216,Math.max(136,p.clientHeight-228))+'px')
+   list.setAttribute('tabindex','0')
+   list.setAttribute('aria-label',list.closest('.ancestors')?'Ancestors':'Descendants')
+  }else if(list.removeAttribute){
+   list.removeAttribute('tabindex')
+   list.removeAttribute('aria-label')
   }
  }
  const branches=[...map.querySelectorAll('.branches>ul')]
@@ -1225,7 +1245,7 @@ function fitTree(){
 }
 function treeGestures(){
  const p=$('#viewport'),points=new Map()
- let dragged=false,origin
+ let dragged=false,origin,siblings
  const coords=e=>{const b=p.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]}
  function gesture(){
   const [a,b]=Array.from(points.values())
@@ -1233,7 +1253,7 @@ function treeGestures(){
  }
  p.onpointerdown=e=>{
   if(e.button!==0||points.size>=2)return
-  if(!points.size){dragged=false;origin=coords(e)}
+  if(!points.size){dragged=false;origin=coords(e);siblings=e.target.closest?.("ul.dense")}
   points.set(e.pointerId,coords(e))
   if(points.size===2)dragged=true
   e.target.setPointerCapture?.(e.pointerId)
@@ -1246,7 +1266,9 @@ function treeGestures(){
   if(!dragged&&Math.hypot(a-origin[0],b-origin[1])<5)return
   dragged=true
   if(d)placeTree(treeScale*len/d,a,b,x,y)
-  else{p.scrollLeft+=x-a;p.scrollTop+=y-b}
+  else if(siblings&&siblings.scrollHeight>siblings.clientHeight){
+   siblings.scrollTop+=(y-b)/treeScale
+  }else{p.scrollLeft+=x-a;p.scrollTop+=y-b}
  }
  p.onpointerup=p.onpointercancel=p.onlostpointercapture=e=>points.delete(e.pointerId)
  p.addEventListener('click',e=>{if(dragged&&e.detail){e.preventDefault();e.stopPropagation()}},true)
