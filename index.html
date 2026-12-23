@@ -345,7 +345,7 @@ article #source{align-self:flex-start;margin-top:12px}
 #searchBox .filters select{max-width:100%;min-width:0}
 #searchBox .filters{margin-top:12px}
 #searchBox #list{max-height:44svh}
-.anatomical #sensory{display:grid;position:absolute;inset:72px 0 65px;grid-template-columns:27% 43% 30%;align-items:center;pointer-events:none}
+.anatomical #sensory{display:grid;position:absolute;inset:72px 0 65px;grid-template-columns:27% 46% 27%;align-items:center;pointer-events:none}
 .anatomical figure canvas,.anatomical figure #ring{width:43%;margin:0}
 .anatomical #sensory .budName{top:0;font-size:18px}
 .anatomical #sensory .wing{max-height:100%;overflow:auto;scrollbar-width:thin}
@@ -499,7 +499,7 @@ figure.lineage #tree{inset:70px 0 10px;grid-template-rows:minmax(0,1fr) auto aut
  main article nav{gap:3px;margin:4px 0}
  main article nav button{font-size:11px;min-height:28px}
  main figure canvas,main figure #ring{max-width:calc(var(--viewer) - 68px)}
- .anatomical #sensory{grid-template-columns:29% 40% 31%;inset:50px 0 46px;padding:0;grid-template-rows:minmax(0,1fr);align-items:center;gap:0}
+ .anatomical #sensory{grid-template-columns:29% 42% 29%;inset:50px 0 46px;padding:0;grid-template-rows:minmax(0,1fr);align-items:center;gap:0}
  .anatomical #sensory .profile{grid-column:3}
  .anatomical figure canvas,.anatomical figure #ring{position:absolute;top:auto;width:40%}
  .anatomical figure .controls{top:auto;bottom:0}
@@ -632,12 +632,53 @@ dialog[open],dialog#picker[open],#tree .filters,.modes,.controls{backdrop-filter
  #tree #openEntry{white-space:normal;line-height:1.15}
 }
 @media(prefers-reduced-transparency:reduce){dialog[open],dialog#picker[open],#tree .filters,#tree .twig,.controls,.modes{background:#18221c}}
+
+/* One continuous botanical stage, with equal room for both side panels. */
+.controls #detailsToggle{font:600 13px Arial;min-width:90px;padding:9px 12px;border-left:1px solid var(--line);border-radius:0}
+.controls #detailsToggle[aria-expanded=true]{color:var(--lime)}
+main figure.botanical{
+ --flower:min(100%,calc(var(--viewer) - 96px));
+ --middle:50%;--bar:calc(100% - 65px);
+ --span:min(54%,max(45%,calc(100% - 324px)),calc(var(--viewer) - 126px));
+}
+main.anatomical figure.botanical{--flower:var(--span)}
+main figure.botanical canvas,main figure.botanical #ring{
+ position:absolute;top:var(--middle);transform:translateY(-50%);width:var(--flower);margin:0;
+ transition:width .46s cubic-bezier(.22,.72,.2,1),top .46s cubic-bezier(.22,.72,.2,1)
+}
+main figure.botanical .controls{bottom:auto;top:var(--bar);transition:top .46s cubic-bezier(.22,.72,.2,1)}
+main figure.botanical #sensory{
+ display:grid;position:absolute;inset:68px 0 70px;grid-template-columns:minmax(0,1fr) var(--span) minmax(0,1fr);
+ grid-template-rows:minmax(0,1fr);align-items:center;pointer-events:none;
+ opacity:0;visibility:hidden;transition:opacity .18s,visibility 0s .18s
+}
+main.anatomical figure.botanical #sensory{opacity:1;visibility:visible;transition:opacity .3s .14s,visibility 0s}
+main figure.botanical #sensory .wing{min-width:0;width:min(94%,250px);max-height:100%;overflow:auto}
+main figure.botanical #sensory .profile{padding:clamp(6px,.85vw,14px)}
+main figure.botanical #sensory .budName{display:none}
+main figure.botanical #sensory li{flex-wrap:wrap}
+@media(max-width:580px){
+ main:has(figure.botanical){--viewer:clamp(565px,74svh,620px)}
+ main figure.botanical{--span:min(84vw,275px);--bar:calc(100% - 54px)}
+ main.anatomical figure.botanical{--middle:calc(50px + var(--span)/2);--bar:calc(50px + var(--span))}
+ main figure.botanical #sensory{inset:0 0 4px;padding-top:calc(104px + var(--span));grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:6px}
+ main figure.botanical #sensory .wing{width:100%}
+ main figure.botanical #sensory .profile{grid-column:2}
+}
+@media(orientation:landscape) and (max-height:530px) and (max-width:950px){
+ main:has(figure.botanical){--viewer:clamp(354px,96dvh,495px)}
+ main figure.botanical{--span:46%;--bar:calc(100% - 50px);--flower:min(100%,calc(var(--viewer) - 86px))}
+ main.anatomical figure.botanical{--middle:50%;--bar:calc(100% - 50px);--flower:var(--span)}
+ main figure.botanical #sensory{inset:50px 0 52px;padding:0;gap:0;grid-template-columns:1fr var(--span) 1fr}
+ main figure.botanical #sensory .profile{grid-column:3}
+}
+@media(prefers-reduced-motion:reduce){main figure.botanical :is(canvas,#ring,.controls,#sensory){transition:none!important}}
 </style>
 
 <section><footer class=mast><strong><svg viewBox="0 0 40 40"><path d="M20 37Q11 17 20 1Q29 17 20 37M17 36Q2 30 1 10Q15 18 17 36M23 36Q38 30 39 10Q25 18 23 36M13 37Q4 38 0 27ZM27 37Q36 38 40 27Z"/></svg>Weedle</strong><button id=refine onclick="refine()" aria-label="Filter and sort collection" title="Filter and sort"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button><input id=quick type=search placeholder="Search" onkeydown="if(event.key==='ArrowDown')browse(this.value)" aria-label="Search the collection" autocomplete=off><h2>The collection</h2><button id=more class=pill onclick="moreProfiles()">More →</button><div class=steps><small id=count aria-live=polite></small>　<button onclick="step(-1)" aria-label="Previous">←</button><button onclick="step(1)" aria-label="Next">→</button></div><button class=aboutBtn aria-label="About" onclick="showAbout()">About</button><button id=historyBtn onclick="location.hash='history'">History</button><button class="pill bright" onclick="openWheel()">Wheel</button></footer><div id=strip></div><div hidden id=empty>No matching varieties. <button class=link onclick="clearQuick()">Clear search</button></div></section>
 <main><article><label id=meta></label><h1></h1><div id=sub style="margin-bottom:18px"></div><nav></nav><div id=content></div><a id=source target=_blank rel=noopener>Read cultivar source ↗</a></article>
 <figure><div id=tree hidden aria-label="Family tree"><div class=filters><button id=backBranch class=pill onclick="treeBack()">← Back</button><select aria-label="Branches" onchange="branch=this.value;drawTree()"><option value=both>Both ways</option><option value=up>Ancestry</option><option value=down>Descendants</option></select><select aria-label="Generations" onchange="levels=+this.value;drawTree()"><option value=1 selected>1 generation</option><option value=2>2 generations</option><option value=3>3 generations</option><option value=4>4 generations</option><option value=5>5 generations</option></select><select id=branchJump aria-label="Explore extra parent records" onchange="if(this.value){branch='both';document.querySelector('#tree select').value=branch;refocus(+this.value);this.value=''}"></select><button id=openEntry class="pill bright" onclick="openFocused()"></button><div class=treeZoom><button id=lessTree aria-label="Zoom lineage out" onclick="zoomTree(.8)">−</button><button id=fitTree title="Fit whole tree" aria-label="Fit whole tree" onclick="fitTree()">Fit</button><button id=moreTree aria-label="Zoom lineage in" onclick="zoomTree(1.25)">+</button></div></div>
-<div id=viewport tabindex=0><div id=treeStage><div id=map></div></div></div><div id=branchNote></div></div><div id=sensory></div><div id=photo hidden></div><div id=ring></div><div class=modes></div><canvas width=780 height=780 tabindex=0 aria-label="Illustrative 3D flower. Drag or use arrow keys to rotate."></canvas><small></small><div class=controls><button id=spin aria-label="Pause rotation">Ⅱ</button><button onclick="scaleBy(-.15)" aria-label="Zoom out">−</button><button onclick="scaleBy(.15)" aria-label="Zoom in">+</button><button onclick="resetView()" aria-label="Reset camera">⟲</button></div></figure></main>
+<div id=viewport tabindex=0><div id=treeStage><div id=map></div></div></div><div id=branchNote></div></div><div id=sensory></div><div id=photo hidden></div><div id=ring></div><div class=modes></div><canvas width=780 height=780 tabindex=0 aria-label="Illustrative 3D flower. Drag or use arrow keys to rotate."></canvas><small></small><div class=controls><button id=spin aria-label="Pause rotation">Ⅱ</button><button onclick="scaleBy(-.15)" aria-label="Zoom out">−</button><button onclick="scaleBy(.15)" aria-label="Zoom in">+</button><button id="detailsToggle" aria-controls="sensory">Less info</button></div></figure></main>
 
 <dialog id=searchBox><footer><h2>Search Weedle</h2><button onclick="searchBox.close()">×</button></footer><input type=search placeholder="Name, parent, aroma or terpene…" aria-label="Search records"><div class=filters><select id=category aria-label="Filter collection" onchange="filter()"><option value="">All varieties</option><option>Top 100</option><option>Sativa</option><option>Indica</option><option>Hybrid</option><option>CBD-rich</option><option>UK listing</option><option>Awards</option><option>Favourites</option><option>Terpene ranking</option><option>Flower reports</option><option>Study samples</option><option>Lab medians</option><option>No measurements</option><option>New additions</option></select><select id=typeFilter onchange="filter()" aria-label="Variety type"></select><select id=originFilter onchange="filter()" aria-label="Origin or breeder"></select><select id=terpFilter onchange="filter()" aria-label="Terpene"></select><select id=tasteFilter onchange="filter()" aria-label="Taste"></select><select id=ordering aria-label="Sort by" onchange="filter()"><option>Collection order</option><option>A–Z</option><option>Most connections</option><option>Z–A</option><option>Total terpenes ↓</option><option>Total terpenes ↑</option></select><button class=pill onclick="resetCriteria();filter()">Reset</button><button id=applySearch class="pill bright" onclick="applyMatches()">Show in collection</button><small id=matches aria-live=polite></small></div><div id=list></div></dialog>
 <dialog id=compareBox><footer><h2>Compare varieties</h2><button aria-label="Close" onclick="compareBox.close()">×</button></footer><div class=pair><select id=first aria-label="First variety" onchange="compareNow()"></select><select id=second aria-label="Second variety" onchange="compareNow()"></select></div><div id=results></div></dialog>
@@ -4491,57 +4532,24 @@ function terpeneLabels(d,lab){
   name,lab?formatPercent(percentage(lab,v)):'#'+(i+1),lab?assayColor(name):palette[name]||'#b0df77'
  ])
 }
-// Follow the same model-space surface point while it is visible. When a
-// cluster turns away, pick up the nearest visible surface on that side.
-// The four percentages describe the sample as a whole.
+// Choose a real flower cluster once in object space. The assay is for
+// the whole sample. Rotation never reassigns the guides to other clusters.
 function surfacePin(model,frame,j){
- const {depth,N,S,A,B,C,D,proj}=frame
- const pins=model.pins??=[],old=pins[j],sx=j%2?1:-1,sy=j<2?-1:1
- const cx=N*.5,cy=N*.49,unit=N/1000
- const targetX=cx+sx*Math.min(.17*N,S*model.width*.57)
- const targetY=cy+sy*Math.min(.20*N,S*.39)
- let tx=targetX,ty=targetY
- const inside=(x,y)=>x>0&&y>0&&x<N-1&&y<N-1&&depth[y*N+x]>-1e5
- if(old){
-  const [x,y,z]=proj(old),u=Math.round(x),v=Math.round(y)
-  const dx=sx*(x-cx),dy=sy*(y-cy)
-  const outside=dx<.043*N||dx>.25*N||dy<.045*N||dy>.27*N
-  if(!old.relay&&!outside&&inside(u,v)&&Math.abs(depth[v*N+u]-z)<S*.055)return [x/unit,y/unit]
-  if(outside&&!old.relay)old.relay=5
-  // Limit movement when transferring a guide between overlapping lobes.
-  if(old.relay){
-   // Ease the handoff without letting two opposing guides cross.
-   const mix=1/old.relay
-   tx=targetX*mix+old.u*N*(1-mix)
-   ty=targetY*mix+old.v*N*(1-mix)
-  }else{
-   tx=targetX*.25+.75*(cx+sx*Math.max(.058*N,Math.min(.215*N,dx)))
-   ty=targetY*.25+.75*(cy+sy*Math.max(.062*N,Math.min(.23*N,dy)))
-  }
- }
- let u,v
- // Pick an interior pixel, avoiding free-standing hairs and gaps.
- for(let pad of [Math.max(2,Math.round(N*.012)),0]){
-  const radius=Math.ceil(N*.4)
+ const pins=model.pins??=[]
+ if(!pins[j]){
+  const tx=(j%2?1:-1)*Math.min(.27,model.width*.48)
+  const ty=j<2?.30:-.32
   let best=Infinity
-  for(let y=Math.max(1,Math.round(ty)-radius);y<=Math.min(N-2,ty+radius);y+=2){
-   const delta=(y-ty)**2
-   if(delta>best||sy*(y-cy)<.035*N)continue
-   for(let x=Math.max(1,Math.round(tx)-radius);x<=Math.min(N-2,tx+radius);x+=2){
-    // Prefer raised lobes near the guide when the visible surface changes.
-    const score=(x-tx)**2+delta+Math.max(0,S-depth[y*N+x])*N*.014
-    if(score>=best||sx*(x-cx)<.034*N||!inside(x,y))continue
-    if(pad&&(!inside(x-pad,y)||!inside(x+pad,y)||!inside(x,y-pad)||!inside(x,y+pad)))continue
-    best=score;u=x;v=y
-   }
+  for(const p of model.points){
+   const [x,y,z,r]=p
+   if(p[7]!==0||r<.05||x*tx<=0||y*ty<=0)continue
+   const score=(x-tx)**2+(y-ty)**2+(z-.17)**2+4*Math.max(0,x*x+y*y+z*z-.224)
+   if(score<best){best=score;pins[j]=p}
   }
-  if(u!==undefined)break
  }
- if(u===undefined)return null
- const x=(u-cx)/S,y=(cy-v)/S,z=depth[v*N+u]/S,w=C*z-D*y
- pins[j]=[A*x-B*w,C*y+D*z,B*x+A*w]
- pins[j].u=u/N;pins[j].v=v/N;pins[j].relay=old?.relay?old.relay-1:0
- return [u/unit,v/unit]
+ if(!pins[j])return null
+ const [u,v]=frame.proj(pins[j])
+ return [1000*u/frame.N,1000*v/frame.N]
 }
 let anatomyLabels=[]
 function labelBud(c,model,angle=0,tilt=0,magnification=.93,labels=anatomyLabels){
@@ -4565,8 +4573,8 @@ function labelBud(c,model,angle=0,tilt=0,magnification=.93,labels=anatomyLabels)
    ctx.font='bold '+size+'px Arial';ctx.fillStyle=tone
    ctx.strokeText(text,edge,y,454);ctx.fillText(text,edge,y,454)
   }
-  textLine(name,top?h-69:h+46,41,'#f4f8ef')
-  textLine(value,top?h-16:h+98,46,color)
+  textLine(name,top?h-49:h+46,41,'#f4f8ef')
+  textLine(value,top?h-13:h+79,value.includes("%")?23:32,color)
  })
  ctx.restore()
  return labels.length
@@ -5685,18 +5693,39 @@ function draw(t){
 function buttons(selector,options,active,fn){
  $(selector).replaceChildren(...options.map((s,i)=>{let b=document.createElement('button');b.textContent=s;b.className=active===i?'on':'';b.setAttribute('aria-pressed',active===i);b.onclick=()=>fn(i);return b}))
 }
+let detailsOn=true
+try{detailsOn=localStorage.getItem('weedle.botanical.details')!=='off'}catch{}
+function botanicalState(){
+ const button=$('#detailsToggle'),enabled=mode===4,botanical=enabled||mode===0
+ button.hidden=!botanical
+ button.textContent=enabled?'Less info':'More info'
+ button.setAttribute('aria-expanded',String(enabled))
+ $('figure').classList.toggle('botanical',botanical)
+ $('main').classList.toggle('anatomical',enabled)
+ $('#sensory').inert=!enabled
+}
+$('#detailsToggle').onclick=()=>{
+ if(mode!==0&&mode!==4)return
+ detailsOn=mode!==4
+ try{localStorage.setItem('weedle.botanical.details',detailsOn?'on':'off')}catch{}
+ mode=detailsOn?4:0
+ botanicalState()
+ if(detailsOn)showAnatomy()
+ dirty=true
+}
 function view(i){
+ if(i===0&&detailsOn)i=4
  idleSince=null
  if(i===1||i===5){drag=null;resetView()}
  speed=rise=0;auto=(i===0||i===4||i===5)&&preference
- if(i===4&&mode!==4)zoom=1
+
 
  mode=i;$('figure').classList.toggle('lineage',i===2);$('#tree').hidden=i!==2
- if(i===2){focusId=index;trail=[];drawTree()}$('main').classList.toggle('anatomical',i===4);dirty=true;photoMode()
+ if(i===2){focusId=index;trail=[];drawTree()}botanicalState();dirty=true;photoMode()
  $('figure > small').textContent=i===5?(obj.label||'B2 · Building volume…'):''
  if(i===5)b2Load()
- const order=[0,3,5,4,2,1]
- buttons('.modes',['Botanical','Photo','B2','Anatomy','Lineage','Anime'],order.indexOf(i),j=>view(order[j]))
+ const order=[0,3,5,2,1]
+ buttons('.modes',['Botanical','Photo','B2','Lineage','Anime'],order.indexOf(i===4?0:i),j=>view(order[j]))
  if(obj)panel(tab)
 }
 function links(names){return names.map(n=>{let i=records.findIndex(d=>d.name===n);if(i<0&&findName(n)>=0)return '<button class=link onclick="openTree();refocus('+findName(n)+')">'+branchName(n)+'</button>';return i<0?n:'<button class=link onclick="go('+i+')">'+n+'</button>'}).join('　·　')}
