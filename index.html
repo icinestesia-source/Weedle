@@ -534,8 +534,8 @@ main figure:before{inset:0}
 #sub .facet:hover,#sub .facet:focus-visible{color:var(--lime);text-decoration:none}
 #historyBtn{padding:8px 3px}
 @media(max-width:740px){
- .mast{grid-template-columns:auto auto minmax(0,1fr) auto auto;grid-template-areas:"brand refine quick quick about" "title title clear history wheel"}
- #historyBtn{grid-area:history;font-size:13px;min-height:36px}
+ .mast{grid-template-columns:auto auto minmax(0,1fr) auto auto;grid-template-areas:"brand refine quick quick about" "title title history clear wheel"}
+ #historyBtn{grid-area:history;justify-self:end;font-size:13px;min-height:36px}
 }
 @media(max-width:370px){
  .mast h2{font-size:14px}
@@ -882,9 +882,30 @@ dialog#searchBox[open]{
 .minorReadings p{font-size:13px;margin:5px 0}
 @media(max-width:800px){.acidPaths{grid-template-columns:1fr;gap:0}}
 @media(max-width:480px){.archiveSwitch{gap:4px}.archiveSwitch .pill{font-size:12px;padding:10px 7px}}
+#historyPage:has(#historyECS[aria-current=page]) #historyTitle{font-size:min(6.3vw,76px);text-wrap:balance}
+.ecsSteps,.ecsPair,.ecsOptions{display:grid;gap:14px;margin:22px 0;grid-template-columns:repeat(3,minmax(0,1fr))}
+.ecsSteps article{border-top:1px solid var(--line);padding:18px 4px 0}
+.ecsPair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ecsPair article{padding:22px;background:rgb(22 37 29 / 50%);border:1px solid var(--line);border-radius:19px}
+.ecsPair article+article label{color:#82e3cb}
+.ecsPair :is(h3,h4){font:26px Georgia;margin:12px 0}
+.ecsOptions{grid-template-columns:repeat(6,1fr);gap:8px}
+.ecsOptions button{color:var(--tone);padding:12px 4px}
+.ecsOptions button:hover{border-color:var(--tone)}
+.ecsOptions button[aria-pressed=true]{background:var(--tone);color:#142113}
+#ecsResult h3{overflow-wrap:anywhere;font-size:17px}
+@media(max-width:680px){
+ .archiveSwitch{display:grid;grid-template-columns:auto auto auto;text-align:center}
+ #historyECS{grid-column:1/-1}
+ .archiveSwitch .pill{padding:11px 3px}
+ .ecsPair,.ecsSteps{grid-template-columns:1fr}
+ .ecsOptions{grid-template-columns:repeat(3,1fr)}
+ #historyPage:has(#historyECS[aria-current=page]) #historyTitle{font-size:8.6vw;max-width:100%}
+ #historyPage:has(#historyECS[aria-current=page]) #historyArt{display:none}
+}
 </style>
 
-<section><footer class=mast><strong><svg viewBox="0 0 40 40"><path d="M20 37Q11 17 20 1Q29 17 20 37M17 36Q2 30 1 10Q15 18 17 36M23 36Q38 30 39 10Q25 18 23 36M13 37Q4 38 0 27ZM27 37Q36 38 40 27Z"/></svg>Weedle</strong><button id=refine onclick="refine()" aria-label="Filter and sort collection" title="Filter and sort"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button><input id=quick type=search placeholder="Search" onkeydown="if(event.key==='ArrowDown')browse(this.value)" aria-label="Search the collection" autocomplete=off><h2>The collection</h2><div class=collectionActions><button id=randomPick class=pill onclick="randomProfile()" title="Choose another variety from the current results">Random</button><button id=clearCollection hidden class=pill onclick="clearQuick()" title="Clear all filters">Clear ×</button></div><div class=steps><small id=count aria-live=polite></small>　<button onclick="step(-1)" aria-label="Previous">←</button><button onclick="step(1)" aria-label="Next">→</button></div><button class=aboutBtn aria-label="About" onclick="showAbout()">About</button><button id=historyBtn onclick="location.hash='history'">History</button><button class="pill bright" onclick="openWheel()">Wheel</button></footer><div id=strip><button id=pinned class="card on" aria-current="true" onclick="go(index);window.scrollTo(0,0)"><img alt=""><b><small></small><span></span></b></button><div id=lane><div id=belt></div></div></div><div hidden id=empty>No matching varieties. <button class=link onclick="clearQuick()">Clear search</button></div></section>
+<section><footer class=mast><strong><svg viewBox="0 0 40 40"><path d="M20 37Q11 17 20 1Q29 17 20 37M17 36Q2 30 1 10Q15 18 17 36M23 36Q38 30 39 10Q25 18 23 36M13 37Q4 38 0 27ZM27 37Q36 38 40 27Z"/></svg>Weedle</strong><button id=refine onclick="refine()" aria-label="Filter and sort collection" title="Filter and sort"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button><input id=quick type=search placeholder="Search" onkeydown="if(event.key==='ArrowDown')browse(this.value)" aria-label="Search the collection" autocomplete=off><h2>The collection</h2><div class=steps><small id=count aria-live=polite></small>　<button onclick="step(-1)" aria-label="Previous">←</button><button onclick="step(1)" aria-label="Next">→</button></div><button class=aboutBtn aria-label="About" onclick="showAbout()">About</button><button id=historyBtn onclick="location.hash='history'">History</button><div class=collectionActions><button id=randomPick class=pill onclick="randomProfile()" title="Choose another variety from the current results">Random</button><button id=clearCollection hidden class=pill onclick="clearQuick()" title="Clear all filters">Clear ×</button></div><button class="pill bright" onclick="openWheel()">Wheel</button></footer><div id=strip><button id=pinned class="card on" aria-current="true" onclick="go(index);window.scrollTo(0,0)"><img alt=""><b><small></small><span></span></b></button><div id=lane><div id=belt></div></div></div><div hidden id=empty>No matching varieties. <button class=link onclick="clearQuick()">Clear search</button></div></section>
 <main><article><label id=meta></label><h1></h1><div id=sub style="margin-bottom:18px"></div><nav></nav><div id=content></div><a id=source target=_blank rel=noopener>Read cultivar source ↗</a></article>
 <figure><div id=tree hidden aria-label="Family tree"><div class=filters><button id=backBranch aria-label="Back" class=pill onclick="treeBack()">←<span> Back</span></button><select aria-label="Branches" onchange="branch=this.value;drawTree()"><option value=both>Both</option><option value=up>Parents</option><option value=down>Children</option></select><select aria-label="Generations" onchange="levels=+this.value;drawTree()"><option value=1 selected>1 gen</option><option value=2>2 gen</option><option value=3>3 gen</option><option value=4>4 gen</option><option value=5>5 gen</option></select><select id=branchJump aria-label="Explore extra parent records" onchange="if(this.value){branch='both';document.querySelector('#tree select').value=branch;refocus(+this.value);this.value=''}"></select><button id=openEntry class="pill bright" onclick="openFocused()"></button><div class=treeZoom><button id=lessTree aria-label="Zoom lineage out" onclick="zoomTree(.8)">−</button><button id=fitTree title="Fit whole tree" aria-label="Fit whole tree" onclick="fitTree()">Fit</button><button id=moreTree aria-label="Zoom lineage in" onclick="zoomTree(1.25)">+</button></div></div>
 <div id=viewport tabindex=0><div id=treeStage><div id=map></div></div></div><div id=branchNote></div></div><div id=sensory></div><div id=photo hidden></div><div id=ring></div><div class=modes></div><canvas width=780 height=780 tabindex=0 aria-label="Illustrative 3D flower. Drag or use arrow keys to rotate."></canvas><small></small><div class=controls><button id=spin aria-label="Pause rotation">Ⅱ</button><button onclick="scaleBy(-.15)" aria-label="Zoom out">−</button><button onclick="scaleBy(.15)" aria-label="Zoom in">+</button><button id="detailsToggle" aria-controls="sensory">i</button></div></figure></main>
@@ -895,7 +916,7 @@ dialog#searchBox[open]{
 <dialog id=journal><footer><h2>My collection</h2><button aria-label="Close" onclick="journal.close()">×</button></footer><div class=filters><strong id=entryName></strong><button id=heart class=pill onclick="updatePersonal({star:!person(index).star})"></button></div><textarea id=notes placeholder="Personal notes…" aria-label="Personal notes" oninput="updatePersonal({note:this.value})"></textarea><p id=storage></p><div id=shelf></div></dialog>
 <div id=historyPage hidden role=main aria-labelledby=historyTitle>
 <div class=historyBar><strong>Weedle</strong><a id=returnAtlas class=pill href="#blue-dream">← The collection</a></div>
-<div class="archiveSwitch" role="group" aria-label="Archive sections"><a id=historyChronology href="#history" class=pill>History</a><a id=historyTerpenes href="#history/terpenes" class=pill>Terpenes</a><a id=historyCannabinoids href="#history/cannabinoids" class=pill>Cannabinoids</a></div>
+<div class="archiveSwitch" role="group" aria-label="Archive sections"><a id=historyChronology href="#history" class=pill>History</a><a id=historyTerpenes href="#history/terpenes" class=pill>Terpenes</a><a id=historyCannabinoids href="#history/cannabinoids" class=pill>Cannabinoids</a><a id=historyECS href="#history/endocannabinoid-system" class=pill>Endocannabinoid System</a></div>
 <div class=historyHero><small>Botanical archive</small><h1 id=historyTitle tabindex=-1>A history of cannabis</h1><p id=historyIntro>Follow the plant from early domestication to the named varieties and laboratory reports in the collection.</p><img id=historyArt alt=""></div>
 <div id=historyNav role=group aria-label="History chapters"></div><div id=periods></div>
 </div>
@@ -12476,10 +12497,56 @@ function cannabinoidMarkup(){
  <p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8669157/" target="_blank" rel="noreferrer">The chemistry of minor cannabinoids ↗</a></p>
  <p><a href="${studyURL}" target="_blank" rel="noreferrer">Smith et al. · US flower measurements ↗</a></p></div>`
 }
+const receptorGuide={
+ THC:['Partial agonist','THC activates CB1. In the brain, this helps explain the high associated with THC.','Partial agonist','THC also activates CB2. At both receptors, a partial agonist can produce a smaller maximum response than a full agonist in the same test.'],
+ CBD:['Changes the response','CBD binds weakly at the usual binding site. In cell studies it can act at a different site and reduce the response to THC or 2-AG. This is called negative allosteric modulation.','Weak binding','CBD binds weakly at the main CB2 site too. Studies report different effects on signalling depending on the cells and the test used.'],
+ CBG:['Variable activity','CBG can bind to CB1. Some experiments detect little direct activation, while others find a response that depends on which signal researchers measure.','Partial agonist','In cells carrying human CB2 receptors, CBG has activated some signalling pathways less fully than a reference agonist.'],
+ CBC:['Little direct activation','In a study comparing human receptors, CBC produced little detectable CB1 activation in the pathway tested.','Agonist','In the same experiment, CBC activated CB2. An agonist is a molecule that switches on signalling through a receptor.'],
+ CBN:['Lower potency than THC','CBN can activate CB1. In one comparison, it took a higher concentration of CBN than THC to produce the same change in a chemical signal inside the cell.','Comparable in one test','In that study, CBN and THC had similar potency at CB2 for the same signal. The comparison can change when researchers measure another response.'],
+ THCV:['Can block activation','THCV can act as an antagonist, blocking another molecule from activating CB1. In some experiments it also activates CB1 at higher concentrations.','Partial activation','THCV has partially activated CB2 in some cell studies. The strength of the response varies with the experimental conditions.']
+}
+function receptorCards(name){
+ const [a,b,c,d]=receptorGuide[name]
+ const [,full,colour]=cannabinoidGuide.find(row=>row[0]===name)
+ return '<h3 style="color:'+colour+'">'+name+' · '+full+'</h3><div class="ecsPair"><article><label>CB1</label><h4>'+a+'</h4><p>'+b+'</p></article><article><label>CB2</label><h4>'+c+'</h4><p>'+d+'</p></article></div>'
+}
+function compareReceptors(button){
+ for(const item of button.parentElement.children)item.setAttribute('aria-pressed',String(item===button))
+ $('#ecsResult').innerHTML=receptorCards(button.dataset.ecs)
+}
+function ecsMarkup(){
+ const options=cannabinoidGuide.map(([name,,colour])=>'<button class="pill" style="--tone:'+colour+'" data-ecs="'+name+'" aria-pressed="'+(name==='THC')+'" aria-controls="ecsResult" onclick="compareReceptors(this)">'+name+'</button>').join('')
+ return `<div class="chapter"><label>01 / The body’s own messengers</label><h2>How a nerve cell replies</h2>
+ <p>Your cells make chemical messengers called endocannabinoids. Two of the best studied are anandamide (AEA) and 2-arachidonoylglycerol (2-AG). Together with the receptors that detect them and the enzymes that make and break them down, they form the endocannabinoid system.</p>
+ <div class="ecsSteps">
+ <article><label>01 · Receive</label><p>At a synapse, one nerve cell sends a chemical message to another. The receiving cell can respond by making 2-AG on demand.</p></article>
+ <article><label>02 · Reply</label><p>2-AG travels back across the gap and activates CB1 on the sending cell. This can briefly reduce the amount of messenger it releases.</p></article>
+ <article><label>03 · Clear</label><p>Enzymes help end the signal. MAGL breaks down most 2-AG in the brain. A different enzyme, FAAH, mainly breaks down anandamide.</p></article>
+ </div></div>
+ <div class="chapter"><label>02 / Receptors</label><h2>Where do the signals arrive?</h2>
+ <p>A receptor is a protein that picks up a chemical message and changes what happens inside a cell. CB1 and CB2 are the two best studied cannabinoid receptors. They can occur in the same tissue.</p>
+ <div class="ecsPair"><article><label>CB1</label><h3>Nerve endings</h3><p>CB1 is especially abundant in the brain. By adjusting the release of neurotransmitters, it helps regulate processes such as memory, appetite and movement. It also occurs outside the nervous system.</p></article>
+ <article><label>CB2</label><h3>Immune cells</h3><p>CB2 is common on immune cells, where it can influence how they respond to signals from surrounding tissue. It also occurs on microglia, the brain’s resident immune cells.</p></article></div></div>
+ <div class="chapter"><label>03 / Plant cannabinoids</label><h2>Compare CB1 and CB2</h2>
+ <p>Select a compound to see what researchers observed. Binding tells us how readily a molecule attaches to a receptor. Activation tells us what signal follows.</p>
+ <div class="ecsOptions" role="group" aria-label="Compare cannabinoids">${options}</div>
+ <div id="ecsResult" aria-live="polite" aria-atomic="true">${receptorCards('THC')}</div>
+ <p>These comparisons describe laboratory experiments. Cannabinoids also interact with other targets, and a flower’s <a href="#history/cannabinoids">cannabinoid percentages</a> alone cannot predict how someone will feel.</p></div>
+ <div class="chapter"><label>04 / Further reading</label><h2>Evidence behind the comparisons</h2>
+ <p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5877694/" target="_blank" rel="noreferrer">Cannabinoid receptors and signalling in the nervous system ↗</a></p>
+ <p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3150828/" target="_blank" rel="noreferrer">Enzymes that regulate endocannabinoid signals ↗</a></p>
+ <p><a href="https://www.nature.com/articles/s41598-020-77175-y" target="_blank" rel="noreferrer">Comparing plant cannabinoids at CB1 and CB2 ↗</a></p>
+ <p><a href="https://doi.org/10.1111/bph.13250" target="_blank" rel="noreferrer">How CBD changes CB1 signalling ↗</a></p>
+ <p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6021502/" target="_blank" rel="noreferrer">CBG at human cannabinoid receptors ↗</a></p>
+ <p><a href="https://doi.org/10.1111/bph.14815" target="_blank" rel="noreferrer">CBC and CB2 activation ↗</a></p>
+ <p><a href="https://doi.org/10.3389/fphar.2021.777804" target="_blank" rel="noreferrer">Minor cannabinoids including CBN and THCV ↗</a></p>
+ <p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4301686/" target="_blank" rel="noreferrer">CBD and THCV · systematic review ↗</a></p></div>`
+}
 const archivePages={
  '#history':['History','historyChronology','A history of cannabis','Follow the plant from early domestication to the named varieties and laboratory reports in the collection.'],
  '#history/terpenes':['Terpenes','historyTerpenes','What are terpenes?','Follow the scent from a flower’s resin glands to the coloured segments on a laboratory chart.',guideMarkup],
- '#history/cannabinoids':['Cannabinoids','historyCannabinoids','What are cannabinoids?','Meet six compounds found in cannabis and see how a laboratory turns individual readings into a total.',cannabinoidMarkup]
+ '#history/cannabinoids':['Cannabinoids','historyCannabinoids','What are cannabinoids?','Meet six compounds found in cannabis and see how a laboratory turns individual readings into a total.',cannabinoidMarkup],
+ '#history/endocannabinoid-system':['Endocannabinoid System','historyECS','The endocannabinoid system','How does one nerve cell tell another to turn down a signal? Follow a message across the gap between cells, then compare six plant cannabinoids at CB1 and CB2.',ecsMarkup]
 }
 function archiveOpen(){return Object.hasOwn(archivePages,location.hash)}
 function renderArchive(){
