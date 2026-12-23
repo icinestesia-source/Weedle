@@ -508,6 +508,15 @@ figure.lineage #tree{inset:70px 0 10px;grid-template-rows:minmax(0,1fr) auto aut
  #tree .filters>*{min-height:30px}
 }
 
+html,body{overflow-x:clip}
+main figure:before{inset:0}
+@media(orientation:landscape) and (max-height:530px) and (max-width:950px){
+ main article nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ main article nav button{white-space:normal;padding-inline:1px}
+}
+@media(max-width:580px) and (max-height:690px) and (orientation:portrait){
+ main{--viewer:clamp(420px,calc(100svh - 164px),510px)}
+}
 </style>
 
 <section><footer class=mast><strong><svg viewBox="0 0 40 40"><path d="M20 37Q11 17 20 1Q29 17 20 37M17 36Q2 30 1 10Q15 18 17 36M23 36Q38 30 39 10Q25 18 23 36M13 37Q4 38 0 27ZM27 37Q36 38 40 27Z"/></svg>Weedle</strong><input id=quick type=search placeholder="Search all 200…" onkeydown="if(event.key==='ArrowDown')browse(this.value)" aria-label="Search the collection" autocomplete=off><button id=refine onclick="refine()" aria-label="Filter and sort collection" title="Filter and sort"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button><h2>The collection</h2><button id=more class=pill onclick="moreProfiles()">More →</button><div class=steps><small id=count aria-live=polite></small>　<button onclick="step(-1)" aria-label="Previous">←</button><button onclick="step(1)" aria-label="Next">→</button></div><button class=aboutBtn aria-label="About" onclick="showAbout()">About</button><button class="pill bright" onclick="openWheel()">Wheel</button></footer><div id=strip></div><div hidden id=empty>No matching varieties. <button class=link onclick="clearQuick()">Clear search</button></div></section>
@@ -913,7 +922,7 @@ function limbs(i,dir,left,seen=[]){
  if(!left||!families[i][dir].length)return ''
  const parts=families[i][dir].map(name=>{
   const j=findName(name)
-  if(j<0)return '<li><span class="twig missing">'+name+'<small>Unidentified</small></span></li>'
+  if(j<0)return '<li><span class="twig missing">'+name+'<small>'+(/^(Unknown|Undisclosed)/i.test(name)?'Unidentified':'No profile')+'</small></span></li>'
   if(seen.includes(j))return ''
   const more=families[j][dir].length
   return '<li><button class=twig onclick="refocus('+j+')">'+tile(j)+(left===1&&more?'<small>Explore '+more+' more</small>':'')+'</button>'+limbs(j,dir,left-1,seen.concat(i))+'</li>'
