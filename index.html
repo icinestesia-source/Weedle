@@ -1167,7 +1167,6 @@ function treeGestures(){
  }
  if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(mode===2)fitTree()}).observe(p)
 }
-if(typeof window!=='undefined')treeGestures()
 const readKey='weedle.personal.v1'
 let personal={},memoryOnly=false,localPics={}
 try{personal=JSON.parse(localStorage.getItem(readKey)||'{}')||{}}catch{memoryOnly=true}
@@ -5526,9 +5525,9 @@ const prizes=[
 const $=s=>document.querySelector(s),cv=$('canvas'),num=i=>String(i+1).padStart(3,'0')
 let index=0,tab=0,mode=0,obj,yaw=0,pitch=0,zoom=1,auto=false,drag,dirty=true
 const reduced=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
-let preference=!reduced(),speed=0,rise=0,last=0
-function resetView(){yaw=pitch=0;zoom=1;speed=rise=0;auto=false;dirty=true}
-function scaleBy(d){zoom=Math.min(2.5,Math.max(.65,zoom+d));dirty=true}
+let preference=!reduced(),speed=0,rise=0,last=0,idleSince=null
+function resetView(){idleSince=null;yaw=pitch=0;zoom=1;speed=rise=0;auto=false;dirty=true}
+function scaleBy(d){idleSince=null;zoom=Math.min(2.5,Math.max(.65,zoom+d));dirty=true}
 function wheelDelta(e){return (Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*(e.deltaMode===1?18:e.deltaMode===2?240:1)}
 function motionButton(){
  let moving=auto||!!(speed||rise)
@@ -5537,10 +5536,10 @@ function motionButton(){
  spin.title=name
  if(spin.setAttribute)spin.setAttribute('aria-label',name)
 }
-spin.onclick=()=>{preference=auto=!(auto||speed||rise);speed=rise=0;motionButton()}
+spin.onclick=()=>{idleSince=null;preference=auto=!(auto||speed||rise);speed=rise=0;motionButton()}
 cv.onpointerdown=e=>{
  if(e.isPrimary===false)return
- cv.setPointerCapture(e.pointerId);drag=e;auto=false;speed=rise=0
+ idleSince=null;cv.setPointerCapture(e.pointerId);drag=e;auto=false;speed=rise=0
 }
 cv.onpointermove=e=>{
  if(!drag||drag.pointerId!==e.pointerId)return
@@ -5559,14 +5558,19 @@ cv.onpointercancel=cv.onlostpointercapture=()=>{if(drag){speed=rise=0;drag=null;
 cv.onwheel=e=>{
  if(e.ctrlKey||drag)return
  e.preventDefault()
- const delta=wheelDelta(e)
+ idleSince=null;const delta=wheelDelta(e)
  yaw+=delta*.006;auto=false;rise=0
  speed=reduced()?0:Math.max(-.012,Math.min(.012,delta*.00009));dirty=true
 }
-cv.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();auto=false;speed=rise=0;yaw+=({ArrowRight:.2,ArrowLeft:-.2}[e.key]||0);pitch+=({ArrowDown:.2,ArrowUp:-.2}[e.key]||0);dirty=true}}
+cv.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();idleSince=null;auto=false;speed=rise=0;yaw+=({ArrowRight:.2,ArrowLeft:-.2}[e.key]||0);pitch+=({ArrowDown:.2,ArrowUp:-.2}[e.key]||0);dirty=true}}
 function draw(t){
  const dt=Math.max(0,Math.min(t-last,80));last=t
  if(location.hash!=='#history'&&mode!==3&&!$('#picker').open&&mode!==2&&!$('#about').open){
+  if(auto||drag||speed||rise)idleSince=null
+  else{
+   idleSince??=t
+   if(t-idleSince>=10000&&!reduced()){preference=auto=true;idleSince=null}
+  }
   if(auto)yaw+=.00036*dt
   else if(!drag&&(speed||rise)){
    const decay=Math.exp(-dt/407)
@@ -5593,6 +5597,7 @@ function buttons(selector,options,active,fn){
  $(selector).replaceChildren(...options.map((s,i)=>{let b=document.createElement('button');b.textContent=s;b.className=active===i?'on':'';b.setAttribute('aria-pressed',active===i);b.onclick=()=>fn(i);return b}))
 }
 function view(i){
+ idleSince=null
  if(i===1||i===5){drag=null;resetView()}
  speed=rise=0;auto=(i===0||i===4||i===5)&&preference
  if(i===4&&mode!==4)zoom=1
@@ -5689,6 +5694,7 @@ function routeAtlas(){
  if(typeof window!=='undefined')window.scrollTo(0,0)
 }
 onhashchange=()=>{if(location.hash==='#history'||!$('#historyPage').hidden||hashIndex()!==index)routeAtlas()}
+if(typeof window!=="undefined")treeGestures()
 installWheel();$('#ring').innerHTML=grove();view(0);quickFilter();routeAtlas();requestAnimationFrame(draw)
 
 </script></html>
