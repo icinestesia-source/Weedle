@@ -529,8 +529,8 @@ main figure:before{inset:0}
 #photoGallery a{font-size:12px;overflow-wrap:anywhere}
 #photoGallery img{width:100%;height:105px;object-fit:contain;border-radius:9px}
 
-#sub .facet{text-transform:none;padding:3px 0;border:none;background:none;font:inherit;color:inherit;letter-spacing:inherit;text-decoration:underline;text-decoration-style:dotted;text-decoration-color:#d1f79166;text-underline-offset:4px}
-#sub .facet:hover,#sub .facet:focus-visible{color:var(--lime);text-decoration-style:solid}
+#sub .facet{text-transform:none;padding:0;border:none;background:none;font:inherit;color:inherit;letter-spacing:inherit;text-decoration:none}
+#sub .facet:hover,#sub .facet:focus-visible{color:var(--lime);text-decoration:none}
 #historyBtn{padding:8px 3px}
 @media(max-width:740px){
  .mast{grid-template-columns:auto auto minmax(0,1fr) auto auto;grid-template-areas:"brand refine quick quick about" "title title more history wheel"}
@@ -5723,7 +5723,7 @@ function go(i){
  if(!shown.includes(i)){pageStart=i<100?0:100;clearQuick()}
  index=i;if(mode===2){focusId=i;trail=[];drawTree()}let d=records[i];resetView();auto=(mode===0||mode===4||mode===5)&&preference;obj=specimen(i);if(mode===5)b2Load();photoMode()
  $('#meta').textContent='●　Cultivar '+num(i)+'　/　'+N
- $('h1').textContent=d.name;$('#sub').innerHTML=facetTag('type',d.type)+' · '+d.origin.split(', ').map(n=>facetTag('origin',n)).join(', ')
+ $('h1').textContent=d.name;$('#sub').innerHTML=facetTag('type',d.type)+'　·　'+d.origin.split(', ').map(n=>facetTag('origin',n)).join(', ')
  $('#source').href=d.source||'https://www.leafly.com/strains/'+d.slug
  panel(tab)
  for(let b of strip.children)b.classList.toggle('on',b===strip.children[i])
