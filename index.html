@@ -609,7 +609,12 @@ dialog[open],dialog#picker[open],#tree .filters,.modes,.controls{backdrop-filter
 #tree .branches>ul.dense>li{padding:0;height:100%}
 #tree .branches>ul.dense>li:before,#tree .branches>ul.dense>li:after{display:none}
 #tree .dense .twig{min-height:48px;height:100%;width:98px;padding:5px 3px;overflow-wrap:anywhere}
-#tree .dense img{display:none}
+#tree .twig img,#tree .branchIcon{display:block;object-fit:contain;flex:none;pointer-events:none}
+#tree .branchIcon{width:28px;height:28px;fill:#b0ce8a88}
+#tree .dense .twig{display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;gap:2px 4px;width:130px;min-height:56px;text-align:left;padding:5px}
+#tree .dense .twig :is(img,.branchIcon){grid-column:1;grid-row:1/3;width:34px;height:40px}
+#tree .dense .twig span{grid-column:2;line-height:1.12}
+#tree .dense .twig small{grid-column:2;text-align:left;font-size:9px;color:#cae3b5}
 #tree .filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr);width:min(100%,510px);gap:4px;border-radius:21px}
 #tree .filters>*{width:100%;min-width:0}
 #tree .filters select{grid-row:1}
@@ -621,7 +626,8 @@ dialog[open],dialog#picker[open],#tree .filters,.modes,.controls{backdrop-filter
 .treeZoom button:disabled{opacity:.4}
 @media(max-width:540px){
  #tree .filters{grid-template-columns:minmax(0,1fr) minmax(0,1.22fr) minmax(0,1.25fr)}
- #tree .dense .twig{width:84px}
+ #tree .dense .twig{width:109px;grid-template-columns:29px minmax(0,1fr);padding:4px;gap:2px 3px}
+ #tree .dense .twig :is(img,.branchIcon){width:29px;height:35px}
  #fitTree{font-size:10px}
  #tree #openEntry{white-space:normal;line-height:1.15}
 }
@@ -799,6 +805,7 @@ function paint(canvas,obj,yaw,pitch,zoom,mode,kinds){
  }
  if(mode===1)expression(obj,d,depth,N,S,A,B,C,D)
  ctx.putImageData(img,0,0)
+ return {depth,N,S,A,B,C,D,proj}
 
 }
 // Reconstruct a closed set of cross sections from the alpha silhouette.
@@ -1056,14 +1063,15 @@ const branchName=n=>pedigree[findName(n)]?.title||n
 const families=pedigree.map(d=>({up:d.parents,down:pedigree.filter(x=>x.parents.includes(d.name)).map(x=>x.name)}))
 let focusId=0,trail=[],levels=1,branch='both'
 function openFocused(){if(focusId<N)showEntry(focusId);else refocus(index)}
+const unpicturedBranch='<svg class="branchIcon" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 37Q11 17 20 1Q29 17 20 37M17 36Q2 30 1 10Q15 18 17 36M23 36Q38 30 39 10Q25 18 23 36M13 37Q4 38 0 27ZM27 37Q36 38 40 27Z"/></svg>'
 function tile(i){
- if(i>=records.length)return '<span>'+branchName(pedigree[i].name)+'</span><small>Lineage only</small>';return '<img width="50" height="50" alt="" src="'+thumbs[i]+'"><span>'+records[i].name+'</span>'
+ if(i>=records.length)return unpicturedBranch+'<span>'+branchName(pedigree[i].name)+'</span><small>Lineage only</small>';return '<img width="50" height="50" alt="" src="'+thumbs[i]+'"><span>'+records[i].name+'</span>'
 }
 function limbs(i,dir,left,seen=[]){
  if(!left||!families[i][dir].length)return ''
  const parts=families[i][dir].map(name=>{
   const j=findName(name)
-  if(j<0)return '<li><span class="twig missing">'+name+'<small>'+(/^(Unknown|Undisclosed)/i.test(name)?'Unidentified':'No profile')+'</small></span></li>'
+  if(j<0)return '<li><span class="twig missing">'+unpicturedBranch+'<span>'+name+'</span>'+'<small>'+(/^(Unknown|Undisclosed)/i.test(name)?'Unidentified':'No profile')+'</small></span></li>'
   if(seen.includes(j))return ''
   const more=families[j][dir].length
   return '<li><button class=twig onclick="refocus('+j+')">'+tile(j)+(left===1&&more?'<small>Explore '+more+' more</small>':'')+'</button>'+limbs(j,dir,left-1,seen.concat(i))+'</li>'
@@ -4483,18 +4491,70 @@ function terpeneLabels(d,lab){
   name,lab?formatPercent(percentage(lab,v)):'#'+(i+1),lab?assayColor(name):palette[name]||'#b0df77'
  ])
 }
+// Follow the same model-space surface point while it is visible. When a
+// cluster turns away, pick up the nearest visible surface on that side.
+// The four percentages describe the sample as a whole.
+function surfacePin(model,frame,j){
+ const {depth,N,S,A,B,C,D,proj}=frame
+ const pins=model.pins??=[],old=pins[j],sx=j%2?1:-1,sy=j<2?-1:1
+ const cx=N*.5,cy=N*.49,unit=N/1000
+ const targetX=cx+sx*Math.min(.17*N,S*model.width*.57)
+ const targetY=cy+sy*Math.min(.20*N,S*.39)
+ let tx=targetX,ty=targetY
+ const inside=(x,y)=>x>0&&y>0&&x<N-1&&y<N-1&&depth[y*N+x]>-1e5
+ if(old){
+  const [x,y,z]=proj(old),u=Math.round(x),v=Math.round(y)
+  const dx=sx*(x-cx),dy=sy*(y-cy)
+  const outside=dx<.043*N||dx>.25*N||dy<.045*N||dy>.27*N
+  if(!old.relay&&!outside&&inside(u,v)&&Math.abs(depth[v*N+u]-z)<S*.055)return [x/unit,y/unit]
+  if(outside&&!old.relay)old.relay=5
+  // Limit movement when transferring a guide between overlapping lobes.
+  if(old.relay){
+   // Ease the handoff without letting two opposing guides cross.
+   const mix=1/old.relay
+   tx=targetX*mix+old.u*N*(1-mix)
+   ty=targetY*mix+old.v*N*(1-mix)
+  }else{
+   tx=targetX*.25+.75*(cx+sx*Math.max(.058*N,Math.min(.215*N,dx)))
+   ty=targetY*.25+.75*(cy+sy*Math.max(.062*N,Math.min(.23*N,dy)))
+  }
+ }
+ let u,v
+ // Pick an interior pixel, avoiding free-standing hairs and gaps.
+ for(let pad of [Math.max(2,Math.round(N*.012)),0]){
+  const radius=Math.ceil(N*.4)
+  let best=Infinity
+  for(let y=Math.max(1,Math.round(ty)-radius);y<=Math.min(N-2,ty+radius);y+=2){
+   const delta=(y-ty)**2
+   if(delta>best||sy*(y-cy)<.035*N)continue
+   for(let x=Math.max(1,Math.round(tx)-radius);x<=Math.min(N-2,tx+radius);x+=2){
+    // Prefer raised lobes near the guide when the visible surface changes.
+    const score=(x-tx)**2+delta+Math.max(0,S-depth[y*N+x])*N*.014
+    if(score>=best||sx*(x-cx)<.034*N||!inside(x,y))continue
+    if(pad&&(!inside(x-pad,y)||!inside(x+pad,y)||!inside(x,y-pad)||!inside(x,y+pad)))continue
+    best=score;u=x;v=y
+   }
+  }
+  if(u!==undefined)break
+ }
+ if(u===undefined)return null
+ const x=(u-cx)/S,y=(cy-v)/S,z=depth[v*N+u]/S,w=C*z-D*y
+ pins[j]=[A*x-B*w,C*y+D*z,B*x+A*w]
+ pins[j].u=u/N;pins[j].v=v/N;pins[j].relay=old?.relay?old.relay-1:0
+ return [u/unit,v/unit]
+}
 let anatomyLabels=[]
 function labelBud(c,model,angle=0,tilt=0,magnification=.93,labels=anatomyLabels){
  const ctx=c.getContext('2d')
- paint(c,model,angle,tilt,magnification,0)
+ const frame=paint(c,model,angle,tilt,magnification,0)
  ctx.save();ctx.scale(c.width/1000,c.width/1000)
  ctx.lineJoin='round';ctx.lineCap='round'
- // Fixed guides represent whole-sample results, independent of surface rotation.
  labels.forEach(([name,value,color],j)=>{
   const left=j%2===0,top=j<2
   const edge=left?18:982,bend=left?276:724,h=top?174:837
-  const x=500+(left?-1:1)*Math.min(176,125*magnification)
-  const y=500+(top?-1:1)*Math.min(225,155*magnification)
+  const pin=surfacePin(model,frame,j)
+  if(!pin)return
+  const [x,y]=pin
   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(bend,h);ctx.lineTo(edge,h)
   ctx.strokeStyle='#08140ee0';ctx.lineWidth=9;ctx.stroke()
   ctx.strokeStyle=color;ctx.lineWidth=4;ctx.stroke()
