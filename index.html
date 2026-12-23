@@ -5686,13 +5686,13 @@ function resetView(){idleSince=null;yaw=pitch=0;zoom=1;speed=rise=0;auto=false;d
 function scaleBy(d){idleSince=null;zoom=Math.min(2.5,Math.max(.65,zoom+d));dirty=true}
 function wheelDelta(e){return (Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*(e.deltaMode===1?18:e.deltaMode===2?240:1)}
 function motionButton(){
- let moving=auto||!!(speed||rise)
+ const moving=preference
  spin.textContent=moving?'Ⅱ':'▶'
  const name=moving?'Pause rotation':'Start rotation'
  spin.title=name
  if(spin.setAttribute)spin.setAttribute('aria-label',name)
 }
-spin.onclick=()=>{idleSince=null;preference=auto=!(auto||speed||rise);speed=rise=0;motionButton()}
+spin.onclick=()=>{idleSince=null;preference=!preference;auto=preference&&!drag;speed=rise=0;motionButton()}
 cv.onpointerdown=e=>{
  if(e.isPrimary===false)return
  idleSince=null;cv.setPointerCapture(e.pointerId);drag=e;auto=false;speed=rise=0
@@ -5706,7 +5706,7 @@ cv.onpointermove=e=>{
 }
 cv.onpointerup=e=>{
  if(!drag||e.pointerId!==drag.pointerId)return
- if(e.timeStamp-drag.timeStamp>100||reduced())speed=rise=0
+ if(e.timeStamp-drag.timeStamp>100||!preference||reduced())speed=rise=0
  speed=Math.min(.019,Math.max(-.019,speed));rise=Math.min(.014,Math.max(-.014,rise))
  drag=null;dirty=true
 }
@@ -5716,16 +5716,16 @@ cv.onwheel=e=>{
  e.preventDefault()
  idleSince=null;const delta=wheelDelta(e)
  yaw+=delta*.006;auto=false;rise=0
- speed=reduced()?0:Math.max(-.012,Math.min(.012,delta*.00009));dirty=true
+ speed=(!preference||reduced())?0:Math.max(-.012,Math.min(.012,delta*.00009));dirty=true
 }
 cv.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();idleSince=null;auto=false;speed=rise=0;yaw+=({ArrowRight:.2,ArrowLeft:-.2}[e.key]||0);pitch+=({ArrowDown:.2,ArrowUp:-.2}[e.key]||0);dirty=true}}
 function draw(t){
  const dt=Math.max(0,Math.min(t-last,80));last=t
  if(location.hash!=='#history'&&mode!==3&&!$('#picker').open&&mode!==2&&!$('#about').open){
-  if(auto||drag||speed||rise)idleSince=null
+  if(auto||drag||!preference)idleSince=null
   else{
    idleSince??=t
-   if(t-idleSince>=10000&&!reduced()){preference=auto=true;idleSince=null}
+   if(t-idleSince>=10000){auto=true;speed=rise=0;idleSince=null}
   }
   if(auto)yaw+=.00036*dt
   else if(!drag&&(speed||rise)){
@@ -5745,7 +5745,7 @@ function draw(t){
    dirty=false
   }
  }
- if(spin.textContent!==((auto||speed||rise)?'Ⅱ':'▶'))motionButton()
+ if(spin.textContent!==(preference?'Ⅱ':'▶'))motionButton()
  requestAnimationFrame(draw)
 }
 
