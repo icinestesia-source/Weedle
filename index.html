@@ -849,6 +849,27 @@ dialog#searchBox[open]{
  .mast .collectionActions #clearCollection{font-size:0;padding:4px;width:30px}
  #clearCollection:after{content:"×";font-size:17px}
 }
+
+.archiveSwitch{display:flex;gap:7px;margin-top:20px}
+.archiveSwitch [aria-current=page]{background:var(--lime);color:#112115}
+#historyNav[hidden]{display:none}
+#historyTerpenes[aria-current=page]{color:#112115}
+#historyPage .chapter>p{max-width:76ch}
+.terpCards,.guideSample{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+.terpCards button,.guideSample{padding:22px;background:rgb(22 37 29 / 50%);border:1px solid var(--line);border-radius:19px}
+.terpCards button{display:flex;flex-direction:column;gap:12px;text-align:left;line-height:1.5;font-size:15px;color:#cbd4c9}
+.terpCards button:hover,.terpCards button:focus-visible{border-color:var(--tone)}
+.terpCards strong{font:24px Georgia;color:var(--tone)}
+.terpCards small{color:#fff;font:13px Arial}
+.guideSample{grid-template-columns:minmax(210px,1fr) 2fr;gap:36px;align-items:center}
+.guideSample .gauge{display:grid;place-items:center;width:142px;aspect-ratio:1;margin:auto}
+.guideSample .gauge>*{grid-area:1/1}
+.guideSample .gauge>div{width:100%;height:100%;border-radius:50%;mask:radial-gradient(closest-side,transparent 64%,black 66%)}
+.guideSample .gauge b{font:24px Georgia}
+.guideSample ul{padding:0;margin:16px 0 0}
+.guideSample li{display:flex;justify-content:space-between;color:var(--tone);font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
+@media(max-width:850px){.terpCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.terpCards,.guideSample{grid-template-columns:1fr;gap:12px}.guideSample,.terpCards button{padding:16px}.guideSample a{overflow-wrap:anywhere}}
 </style>
 
 <section><footer class=mast><strong><svg viewBox="0 0 40 40"><path d="M20 37Q11 17 20 1Q29 17 20 37M17 36Q2 30 1 10Q15 18 17 36M23 36Q38 30 39 10Q25 18 23 36M13 37Q4 38 0 27ZM27 37Q36 38 40 27Z"/></svg>Weedle</strong><button id=refine onclick="refine()" aria-label="Filter and sort collection" title="Filter and sort"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button><input id=quick type=search placeholder="Search" onkeydown="if(event.key==='ArrowDown')browse(this.value)" aria-label="Search the collection" autocomplete=off><h2>The collection</h2><div class=collectionActions><button id=randomPick class=pill onclick="randomProfile()" title="Choose another variety from the current results">Random</button><button id=clearCollection hidden class=pill onclick="clearQuick()" title="Clear all filters">Clear ×</button></div><div class=steps><small id=count aria-live=polite></small>　<button onclick="step(-1)" aria-label="Previous">←</button><button onclick="step(1)" aria-label="Next">→</button></div><button class=aboutBtn aria-label="About" onclick="showAbout()">About</button><button id=historyBtn onclick="location.hash='history'">History</button><button class="pill bright" onclick="openWheel()">Wheel</button></footer><div id=strip><button id=pinned class="card on" aria-current="true" onclick="go(index);window.scrollTo(0,0)"><img alt=""><b><small></small><span></span></b></button><div id=lane><div id=belt></div></div></div><div hidden id=empty>No matching varieties. <button class=link onclick="clearQuick()">Clear search</button></div></section>
@@ -862,7 +883,8 @@ dialog#searchBox[open]{
 <dialog id=journal><footer><h2>My collection</h2><button aria-label="Close" onclick="journal.close()">×</button></footer><div class=filters><strong id=entryName></strong><button id=heart class=pill onclick="updatePersonal({star:!person(index).star})"></button></div><textarea id=notes placeholder="Personal notes…" aria-label="Personal notes" oninput="updatePersonal({note:this.value})"></textarea><p id=storage></p><div id=shelf></div></dialog>
 <div id=historyPage hidden role=main aria-labelledby=historyTitle>
 <div class=historyBar><strong>Weedle</strong><a id=returnAtlas class=pill href="#blue-dream">← The collection</a></div>
-<div class=historyHero><small>Botanical archive</small><h1 id=historyTitle tabindex=-1>A history of cannabis</h1><p>Follow the plant from early domestication to the named varieties and laboratory reports in the collection.</p><img id=historyArt alt=""></div>
+<div class="archiveSwitch" role="group" aria-label="Archive sections"><a id=historyChronology href="#history" class=pill>History</a><a id=historyTerpenes href="#history/terpenes" class=pill>Terpenes</a></div>
+<div class=historyHero><small>Botanical archive</small><h1 id=historyTitle tabindex=-1>A history of cannabis</h1><p id=historyIntro>Follow the plant from early domestication to the named varieties and laboratory reports in the collection.</p><img id=historyArt alt=""></div>
 <div id=historyNav role=group aria-label="History chapters"></div><div id=periods></div>
 </div>
 
@@ -5520,6 +5542,50 @@ function renderHistory(chapter=-1){
   return '<div class="milestone"><time>'+when+'</time><div><h3>'+heading+'</h3><p>'+copy+'</p><a target="_blank" rel="noreferrer" href="'+ref+'">Source ↗</a></div>'+(d?'<a class="historyProfile" href="#'+d.slug+'" onclick="panel(0)"><img loading="lazy" src="'+(bundled[i]||thumbs[i])+'" alt="">'+d.name+' →</a>':'')+'</div>'
  }).join('')+'</div>').join('')
 }
+
+const terpeneGuide=[
+ ['β-Myrcene','Earthy · Musky','Think of damp soil beneath a sweeter fruit note. Myrcene is a monoterpene, one of the smaller molecules in this guide.'],
+ ['Limonene','Lemon · Orange','The smell released when you twist citrus peel is a familiar reference for limonene. A citrus description alone cannot identify it in a sample.'],
+ ['α-Pinene','Pine · Resin','Crushed pine needles give a useful reference. Labs often list α-pinene and β-pinene separately because the same atoms are arranged differently.'],
+ ['Linalool','Floral · Lavender','The soft floral note of lavender is a useful comparison. Linalool contains oxygen, so chemists also call it a terpenoid.'],
+ ['β-Caryophyllene','Pepper · Clove','Think of the scent of freshly cracked black pepper. This is a sesquiterpene, with 15 carbon atoms compared with 10 in a monoterpene.'],
+ ['α-Humulene','Wood · Hops','Humulene has a woody, earthy aroma associated with hops. Look for it alongside caryophyllene in the Blue Dream report below.']
+]
+function exploreTerpene(name){
+ resetCriteria({terp:terpKey(name)})
+ searchBox.showModal()
+ filter()
+}
+function guideMarkup(){
+ const i=records.findIndex(d=>d.slug==='blue-dream'),a=assayFor(i)
+ const parts=assayParts(a),total=formatPercent(percentage(a))
+ const myrcene=percentage(a,a.values.find(([name])=>terpKey(name)==='myrcene')[1])
+ return '<div class="chapter"><label>01 / Aroma</label><h2>Where the scent comes from</h2>'+
+ '<p>Terpenes are a family of compounds that plants make. Many evaporate easily, so they reach your nose when you crush a pine needle or peel an orange. Cannabis flowers produce them in tiny resin glands called trichomes, alongside cannabinoids such as THC and CBD.</p>'+
+ '<p>A lab can measure how much of each compound is present. Your nose picks up the mixture, including other aromatic compounds that can stand out even in tiny amounts. Two samples with similar terpene results can smell quite different.</p></div>'+
+ '<div class="chapter"><label>02 / Field guide</label><h2>Six familiar terpenes</h2><p>Choose a name to see varieties with a reported or measured match.</p><div class="terpCards">'+
+ terpeneGuide.map(([name,scent,copy])=>'<button style="--tone:'+assayColor(name)+'" data-terp="'+name+'" onclick="exploreTerpene(this.dataset.terp)"><strong>'+name+' ↗</strong><small>'+scent+'</small><span>'+copy+'</span></button>').join('')+'</div></div>'+
+ '<div class="chapter"><label>03 / Reading a test</label><h2>Blue Dream, one sample</h2><div class="guideSample"><div>'+sensoryDisc(parts,total,'Total terpenes by weight')+'<ul>'+
+ parts.map(([name,value,color])=>'<li style="--tone:'+color+'"><span>'+name+'</span><b>'+formatPercent(value)+'</b></li>').join('')+'</ul></div><div>'+
+ '<p>The centre shows the total share of the flower’s weight that the lab identified as terpenes. Each coloured segment shows one compound’s share of that total.</p>'+
+ '<p>Here, β-myrcene accounts for <b>'+formatPercent(myrcene)+'</b> of the flower. That works out to '+(myrcene*10).toFixed(1)+' mg in one gram of the sample, or about '+Math.round(100*myrcene/percentage(a))+'% of its measured terpenes.</p>'+
+ '<p>The grey remainder includes smaller measurements and rounding. A different harvest can give different results. A median summarises multiple tests, while a reported ranking gives an order without measured percentages.</p>'+
+ assayLink(a,a.lab+' · '+a.id)+'</div></div></div>'+
+ '<div class="chapter"><label>Further reading</label><p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12251074/" target="_blank" rel="noreferrer">Aroma and flavour diversity in cannabis ↗</a></p><p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11223244/" target="_blank" rel="noreferrer">Beyond terpenes: other aroma compounds ↗</a></p><p><a href="'+studyURL+'" target="_blank" rel="noreferrer">Chemical diversity across US flower samples ↗</a></p></div>'
+}
+function archiveOpen(){
+ return location.hash==='#history'||location.hash==='#history/terpenes'
+}
+function renderArchive(){
+ const guide=location.hash==='#history/terpenes'
+ $('#historyChronology').setAttribute('aria-current',guide?'false':'page')
+ $('#historyTerpenes').setAttribute('aria-current',guide?'page':'false')
+ $('#historyTitle').textContent=guide?'What are terpenes?':'A history of cannabis'
+ $('#historyIntro').textContent=guide?'Follow the scent from a flower’s resin glands to the coloured segments on a laboratory chart.':'Follow the plant from early domestication to the named varieties and laboratory reports in the collection.'
+ $('#historyNav').hidden=guide
+ if(guide)$('#periods').innerHTML=guideMarkup()
+ else renderHistory()
+}
 function honours(d){
  let a=prizes.filter(x=>x[0]===d.name)
  return (a.length?a.map(([n,y,r,c,entrant,url,event,kind])=>'<div class=award><b class=place'+r+'>'+(['✦','1st','2nd','3rd'][r])+'</b><div><small>'+y+' · '+kind+'</small><br><a href="'+url+'" target=_blank rel=noreferrer>'+event+' ↗</a><p>'+c+(entrant?' · '+entrant:'')+'</p></div></div>').join('')+'<p class=explain>Each result applies to the named entry. Product awards cover a specific preparation.</p>':'<p>No award recorded for '+d.name+' yet. The archive covers selected events and years.</p>')+
@@ -6697,7 +6763,7 @@ cv.onwheel=e=>{
 cv.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();auto=preference&&!drag;speed=rise=0;yaw+=({ArrowRight:.2,ArrowLeft:-.2}[e.key]||0);pitch+=({ArrowDown:.2,ArrowUp:-.2}[e.key]||0);dirty=true}}
 function draw(t){
  const dt=Math.max(0,Math.min(t-last,80));last=t
- if(location.hash!=='#history'&&mode!==3&&!$('#picker').open&&mode!==2&&!$('#about').open){
+ if(!archiveOpen()&&mode!==3&&!$('#picker').open&&mode!==2&&!$('#about').open){
   if(auto&&!drag)yaw+=.00036*dt
   if(!drag&&(speed||rise)){
    const decay=Math.exp(-dt/407)
@@ -7097,27 +7163,27 @@ initCriteria();$('#searchBox input').oninput=filter
 $('#count').textContent=N+' cultivars'
 function hashIndex(){return Math.max(0,records.findIndex(d=>'#'+d.slug===location.hash))}
 function routeAtlas(){
- const historyOpen=location.hash==='#history'
+ const historyOpen=archiveOpen()
  $('#historyPage').hidden=!historyOpen
  $('body').classList.toggle('readingHistory',historyOpen)
- document.title=historyOpen?'History · Weedle':'Weedle · Cannabis Atlas'
+ document.title=location.hash==='#history/terpenes'?'Terpenes · Weedle':historyOpen?'History · Weedle':'Weedle · Cannabis Atlas'
  if(historyOpen){
   if(!obj){obj=specimen(index);dirty=true}
   $('#returnAtlas').href='#'+records[index].slug
   $('#historyArt').src=bundled[0]||thumbs[0]
-  renderHistory()
+  renderArchive()
   $('#historyTitle').focus()
  }else if(index!==hashIndex()||!obj||!$('h1').textContent)go(hashIndex())
  if(typeof window!=='undefined')window.scrollTo(0,0)
 }
-onhashchange=()=>{if(location.hash==='#history'||!$('#historyPage').hidden||hashIndex()!==index)routeAtlas()}
+onhashchange=()=>{if(archiveOpen()||!$('#historyPage').hidden||hashIndex()!==index)routeAtlas()}
 if(typeof window!=="undefined")treeGestures()
 installWheel();$('#ring').innerHTML=grove();view(0);quickFilter();routeAtlas();requestAnimationFrame(draw)
 
 // Reveal the already-sized collection without shifting the viewer or its belt.
 function introduceAtlas(){
  const mast=$('.mast'),bar=mast.parentElement
- if(reduced()||location.hash==='#history'||!bar?.animate)return
+ if(reduced()||archiveOpen()||!bar?.animate)return
  const bottom=Math.max(0,bar.getBoundingClientRect().bottom-mast.getBoundingClientRect().bottom-4)
  bar.animate([{clipPath:'inset(0 0 '+bottom+'px 0)',opacity:.83},
   {clipPath:'inset(0 0 0px 0)',opacity:1}],
