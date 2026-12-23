@@ -652,9 +652,9 @@ main figure.botanical .controls{bottom:auto;top:var(--bar);transition:top .46s c
 main figure.botanical #sensory{
  display:grid;position:absolute;inset:68px 0 70px;grid-template-columns:minmax(0,1fr) var(--span) minmax(0,1fr);
  grid-template-rows:minmax(0,1fr);align-items:center;pointer-events:none;
- opacity:0;visibility:hidden;transition:opacity .18s,visibility 0s .18s
+ opacity:0;visibility:hidden
 }
-main.anatomical figure.botanical #sensory{opacity:1;visibility:visible;transition:opacity .5s ease,visibility 0s}
+
 main figure.botanical #sensory .wing{min-width:0;width:min(94%,250px);max-height:100%;overflow:auto}
 main figure.botanical #sensory .profile{padding:clamp(6px,.85vw,14px)}
 main figure.botanical #sensory .budName{display:none}
@@ -676,34 +676,44 @@ main figure.botanical #sensory li{flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:reduce){main figure.botanical :is(canvas,#ring,.controls,#sensory){transition:none!important}}
 
-/* Retract the two panels toward their outer edges as the specimen expands. */
-@media(prefers-reduced-motion:no-preference){
- main figure.botanical #sensory{transition:opacity .24s ease,visibility 0s .28s}
- main figure.botanical #sensory .wing{
-  transition:clip-path .26s ease-in,transform .26s ease-in;
-  clip-path:inset(0 100% 0 0 round 12px);transform:translateX(-6px)
- }
- main figure.botanical #sensory .profile{clip-path:inset(0 0 0 100% round 12px);transform:translateX(6px)}
- main.anatomical figure.botanical #sensory .wing{
-  clip-path:inset(0 0 0 0 round 0);transform:translate(0);
-  transition:clip-path .34s .12s ease-out,transform .34s .12s ease-out
- }
+/* The stationary overlay outlives the mode change so it can fade in both directions. */
+#guides{display:none;pointer-events:none;filter:none}
+main figure.botanical #guides{
+ display:block;width:var(--span);top:var(--guide-center,50%);opacity:0;visibility:hidden;
 }
-@media(max-width:580px) and (orientation:portrait) and (prefers-reduced-motion:no-preference){
- main:not(.anatomical) figure.botanical #sensory .wing{clip-path:inset(0 0 100% 0 round 12px);transform:translateY(-6px)}
+@media(max-width:580px) and (orientation:portrait){
+ main figure.botanical{--guide-center:calc(50px + var(--span)/2)}
 }
-
+main.anatomical figure.botanical :is(#sensory,#guides){visibility:visible;opacity:1}
 @media(prefers-reduced-motion:no-preference){
  @keyframes weedleReveal{from{opacity:0}to{opacity:1}}
  #shot img{animation:weedleReveal .5s ease both}
- main.anatomical figure.botanical #sensory{animation:weedleReveal .5s ease both}
+ /* Close the details before the flower grows into the side columns. */
+ main figure.botanical :is(#sensory,#guides){
+  transition:opacity .32s cubic-bezier(.4,0,.6,1),visibility 0s .32s
+ }
+ main:not(.anatomical) figure.botanical :is(canvas:not(#guides),#ring,.controls){transition-delay:.22s}
+ /* Give the flower a head start before revealing the fixed guides. */
+ main.anatomical figure.botanical :is(#sensory,#guides){
+  transition:opacity .50s cubic-bezier(.32,0,.26,1) .22s,visibility 0s
+ }
+}
+
+/* Size to the longest label before fitTree measures the whole branch. */
+#tree .twig{width:max-content;min-width:105px;padding-inline:10px}
+#tree .twig>span,#tree .twig>small{white-space:nowrap;overflow-wrap:normal}
+#tree .dense .twig{min-width:130px;width:100%;grid-template-columns:34px minmax(max-content,1fr)}
+#tree .dense>li{min-width:max-content}
+@media(max-width:600px){
+ #tree .twig{min-width:85px;padding-inline:7px}
+ #tree .dense .twig{min-width:109px;grid-template-columns:29px minmax(max-content,1fr)}
 }
 </style>
 
 <section><footer class=mast><strong><svg viewBox="0 0 40 40"><path d="M20 37Q11 17 20 1Q29 17 20 37M17 36Q2 30 1 10Q15 18 17 36M23 36Q38 30 39 10Q25 18 23 36M13 37Q4 38 0 27ZM27 37Q36 38 40 27Z"/></svg>Weedle</strong><button id=refine onclick="refine()" aria-label="Filter and sort collection" title="Filter and sort"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button><input id=quick type=search placeholder="Search" onkeydown="if(event.key==='ArrowDown')browse(this.value)" aria-label="Search the collection" autocomplete=off><h2>The collection</h2><button id=more class=pill onclick="moreProfiles()">More →</button><div class=steps><small id=count aria-live=polite></small>　<button onclick="step(-1)" aria-label="Previous">←</button><button onclick="step(1)" aria-label="Next">→</button></div><button class=aboutBtn aria-label="About" onclick="showAbout()">About</button><button id=historyBtn onclick="location.hash='history'">History</button><button class="pill bright" onclick="openWheel()">Wheel</button></footer><div id=strip></div><div hidden id=empty>No matching varieties. <button class=link onclick="clearQuick()">Clear search</button></div></section>
 <main><article><label id=meta></label><h1></h1><div id=sub style="margin-bottom:18px"></div><nav></nav><div id=content></div><a id=source target=_blank rel=noopener>Read cultivar source ↗</a></article>
 <figure><div id=tree hidden aria-label="Family tree"><div class=filters><button id=backBranch class=pill onclick="treeBack()">← Back</button><select aria-label="Branches" onchange="branch=this.value;drawTree()"><option value=both>Both ways</option><option value=up>Ancestry</option><option value=down>Descendants</option></select><select aria-label="Generations" onchange="levels=+this.value;drawTree()"><option value=1 selected>1 generation</option><option value=2>2 generations</option><option value=3>3 generations</option><option value=4>4 generations</option><option value=5>5 generations</option></select><select id=branchJump aria-label="Explore extra parent records" onchange="if(this.value){branch='both';document.querySelector('#tree select').value=branch;refocus(+this.value);this.value=''}"></select><button id=openEntry class="pill bright" onclick="openFocused()"></button><div class=treeZoom><button id=lessTree aria-label="Zoom lineage out" onclick="zoomTree(.8)">−</button><button id=fitTree title="Fit whole tree" aria-label="Fit whole tree" onclick="fitTree()">Fit</button><button id=moreTree aria-label="Zoom lineage in" onclick="zoomTree(1.25)">+</button></div></div>
-<div id=viewport tabindex=0><div id=treeStage><div id=map></div></div></div><div id=branchNote></div></div><div id=sensory></div><div id=photo hidden></div><div id=ring></div><div class=modes></div><canvas width=780 height=780 tabindex=0 aria-label="Illustrative 3D flower. Drag or use arrow keys to rotate."></canvas><small></small><div class=controls><button id=spin aria-label="Pause rotation">Ⅱ</button><button onclick="scaleBy(-.15)" aria-label="Zoom out">−</button><button onclick="scaleBy(.15)" aria-label="Zoom in">+</button><button id="detailsToggle" aria-controls="sensory">i</button></div></figure></main>
+<div id=viewport tabindex=0><div id=treeStage><div id=map></div></div></div><div id=branchNote></div></div><div id=sensory></div><div id=photo hidden></div><div id=ring></div><div class=modes></div><canvas width=780 height=780 tabindex=0 aria-label="Illustrative 3D flower. Drag or use arrow keys to rotate."></canvas><canvas id=guides width=1000 height=1000 aria-hidden=true></canvas><small></small><div class=controls><button id=spin aria-label="Pause rotation">Ⅱ</button><button onclick="scaleBy(-.15)" aria-label="Zoom out">−</button><button onclick="scaleBy(.15)" aria-label="Zoom in">+</button><button id="detailsToggle" aria-controls="sensory">i</button></div></figure></main>
 
 <dialog id=searchBox><footer><h2>Search Weedle</h2><button onclick="searchBox.close()">×</button></footer><input type=search placeholder="Name, parent, aroma or terpene…" aria-label="Search records"><div class=filters><select id=category aria-label="Filter collection" onchange="filter()"><option value="">All varieties</option><option>Top 100</option><option>Sativa</option><option>Indica</option><option>Hybrid</option><option>CBD-rich</option><option>UK listing</option><option>Awards</option><option>Favourites</option><option>Terpene ranking</option><option>Flower reports</option><option>Study samples</option><option>Lab medians</option><option>No measurements</option><option>New additions</option></select><select id=typeFilter onchange="filter()" aria-label="Variety type"></select><select id=originFilter onchange="filter()" aria-label="Origin or breeder"></select><select id=terpFilter onchange="filter()" aria-label="Terpene"></select><select id=tasteFilter onchange="filter()" aria-label="Taste"></select><select id=ordering aria-label="Sort by" onchange="filter()"><option>Collection order</option><option>A–Z</option><option>Most connections</option><option>Z–A</option><option>Total terpenes ↓</option><option>Total terpenes ↑</option></select><button class=pill onclick="resetCriteria();filter()">Reset</button><button id=applySearch class="pill bright" onclick="applyMatches()">Show in collection</button><small id=matches aria-live=polite></small></div><div id=list></div></dialog>
 <dialog id=compareBox><footer><h2>Compare varieties</h2><button aria-label="Close" onclick="compareBox.close()">×</button></footer><div class=pair><select id=first aria-label="First variety" onchange="compareNow()"></select><select id=second aria-label="Second variety" onchange="compareNow()"></select></div><div id=results></div></dialog>
@@ -4574,12 +4584,14 @@ function guidePosition(model,j){
  return {left,top,x:500+(left?-inset:inset),y:top?383:597,
   bend:left?276:724,edge:left?18:982,h:top?174:837}
 }
-let anatomyLabels=[],guidesStart=null
+let anatomyLabels=[],detailIndex=-1
 function labelBud(c,model,angle=0,tilt=0,magnification=.93,labels=anatomyLabels){
- const ctx=c.getContext('2d')
  paint(c,model,angle,tilt,magnification,0)
+ return drawGuides(c,model,labels)
+}
+function drawGuides(c,model,labels){
+ const ctx=c.getContext('2d')
  ctx.save();ctx.scale(c.width/1000,c.width/1000)
- if(guidesStart!==null)ctx.globalAlpha=Math.min(1,Math.max(0,(performance.now()-guidesStart)/500))
  ctx.lineJoin='round';ctx.lineCap='round'
  labels.forEach(([name,value,color],j)=>{
   const {left,top,x,y,bend,edge,h}=guidePosition(model,j)
@@ -4610,8 +4622,15 @@ function sensoryDisc(parts,centre,caption){
  return '<div class="gauge" aria-label="'+caption+'"><div style="background:'+(parts.length?'conic-gradient('+stops.join(',')+')':'#ffffff20')+'"></div><b>'+centre+'</b></div>'
 }
 function showAnatomy(){
+ if(detailIndex===index)return
+ detailIndex=index
  const d=records[index],lab=assayFor(index)
  anatomyLabels=terpeneLabels(d,lab)
+ const layer=$('#guides')
+ if(layer.getContext){
+  layer.getContext('2d').clearRect(0,0,layer.width,layer.height)
+  drawGuides(layer,obj,anatomyLabels)
+ }
  const terps=lab?assayParts(lab):d.terpenes.map(name=>[name,1,palette[name]||'#b0df77'])
  const legend=terps.map(([name,value,color],j)=>'<li style="--tone:'+color+'"><i></i><span>'+(lab?'':(j+1)+' · ')+(['Remainder','Other compounds','Other medians'].includes(name)?name:facetTag('terp',name))+'</span>'+(lab?'<strong>'+formatPercent(value)+'</strong>':'')+'</li>').join('')
  $('#sensory').innerHTML='<div class="wing nose">'+chemistry(d)+'</div>'+
@@ -5692,12 +5711,11 @@ function draw(t){
    if(Math.abs(speed)+Math.abs(rise)<.000055)speed=rise=0
    dirty=true
   }
-  if(mode===4&&guidesStart!==null){dirty=true;if(t-guidesStart>=500)guidesStart=null}
   const moving=auto||drag||speed||rise
   if(moving||dirty||cv.width===440){
    const side=moving?440:780
    if(cv.width!==side)cv.width=cv.height=side
-   if(mode===4)labelBud(cv,obj,yaw,pitch,zoom)
+   if(mode===4)paint(cv,obj,yaw,pitch,zoom,0)
    else if(mode===5&&obj.b2)b2Draw(cv,obj.b2,yaw,pitch,zoom)
    else paint(cv,obj,yaw,pitch,zoom,mode===5?0:mode)
    dirty=false
@@ -5728,13 +5746,11 @@ $('#detailsToggle').onclick=()=>{
  try{localStorage.setItem('weedle.botanical.details',detailsOn?'on':'off')}catch{}
  mode=detailsOn?4:0
  botanicalState()
- guidesStart=detailsOn&&!reduced()?performance.now():null
  if(detailsOn)showAnatomy()
  dirty=true
 }
 function view(i){
  if(i===0&&detailsOn)i=4
- guidesStart=null
  if(i===1||i===5){drag=null;resetView()}
  speed=rise=0;auto=(i===0||i===4||i===5)&&preference
 
