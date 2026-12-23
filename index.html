@@ -391,7 +391,8 @@ main figure:not(.anatomical) > small{max-width:90%;text-align:center}
 /* Keep native scrolling and gestures, with no reserved scrollbar gutters. */
 html,body,body *,html *{scrollbar-width:none!important;scrollbar-gutter:auto!important}
 *::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
-#clearCollection{white-space:nowrap;flex:none}
+.collectionActions{display:flex;align-items:center;gap:5px;white-space:nowrap;flex:none}
+#randomPick:disabled{opacity:.45;cursor:default}
 .mast{gap:clamp(7px,1vw,17px)}
 #strip{overscroll-behavior-x:contain;scroll-snap-type:x proximity}
 .card{scroll-snap-align:center}
@@ -428,7 +429,7 @@ figure.lineage #tree{inset:70px 0 10px;grid-template-rows:minmax(0,1fr) auto aut
  .mast #refine{grid-area:refine;width:38px;height:39px}
  .mast .aboutBtn{grid-area:about;min-width:34px;min-height:39px;justify-self:end}
  .mast h2{grid-area:title;font-size:18px;white-space:normal}
- .mast #clearCollection{grid-area:clear;justify-self:end}
+ .mast .collectionActions{grid-area:clear;justify-self:end}
  .mast .bright{grid-area:wheel;justify-self:end}
  .mast .pill{font-size:12px;padding:7px 12px;min-height:36px}
  #strip{padding-bottom:7px;gap:7px;scroll-padding:5px}
@@ -538,7 +539,7 @@ main figure:before{inset:0}
 }
 @media(max-width:370px){
  .mast h2{font-size:14px}
- .mast #clearCollection{padding:6px 3px;font-size:11px}
+ .mast .collectionActions .pill{padding:6px 4px;font-size:11px}
  #historyBtn{font-size:11px}
 }
 .chemistry{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
@@ -843,9 +844,14 @@ dialog#searchBox[open]{
 #lane .card:focus-visible{outline:2px solid var(--lime);outline-offset:-3px}
 @media(max-width:850px){#strip{--spacing:7px}}
 #belt .card{backdrop-filter:none;-webkit-backdrop-filter:none}
+
+@media(max-width:1050px){
+ .mast .collectionActions #clearCollection{font-size:0;padding:4px;width:30px}
+ #clearCollection:after{content:"×";font-size:17px}
+}
 </style>
 
-<section><footer class=mast><strong><svg viewBox="0 0 40 40"><path d="M20 37Q11 17 20 1Q29 17 20 37M17 36Q2 30 1 10Q15 18 17 36M23 36Q38 30 39 10Q25 18 23 36M13 37Q4 38 0 27ZM27 37Q36 38 40 27Z"/></svg>Weedle</strong><button id=refine onclick="refine()" aria-label="Filter and sort collection" title="Filter and sort"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button><input id=quick type=search placeholder="Search" onkeydown="if(event.key==='ArrowDown')browse(this.value)" aria-label="Search the collection" autocomplete=off><h2>The collection</h2><button id=clearCollection hidden class=pill onclick="clearQuick()" title="Clear all filters">Clear ×</button><div class=steps><small id=count aria-live=polite></small>　<button onclick="step(-1)" aria-label="Previous">←</button><button onclick="step(1)" aria-label="Next">→</button></div><button class=aboutBtn aria-label="About" onclick="showAbout()">About</button><button id=historyBtn onclick="location.hash='history'">History</button><button class="pill bright" onclick="openWheel()">Wheel</button></footer><div id=strip><button id=pinned class="card on" aria-current="true" onclick="go(index);window.scrollTo(0,0)"><img alt=""><b><small></small><span></span></b></button><div id=lane><div id=belt></div></div></div><div hidden id=empty>No matching varieties. <button class=link onclick="clearQuick()">Clear search</button></div></section>
+<section><footer class=mast><strong><svg viewBox="0 0 40 40"><path d="M20 37Q11 17 20 1Q29 17 20 37M17 36Q2 30 1 10Q15 18 17 36M23 36Q38 30 39 10Q25 18 23 36M13 37Q4 38 0 27ZM27 37Q36 38 40 27Z"/></svg>Weedle</strong><button id=refine onclick="refine()" aria-label="Filter and sort collection" title="Filter and sort"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button><input id=quick type=search placeholder="Search" onkeydown="if(event.key==='ArrowDown')browse(this.value)" aria-label="Search the collection" autocomplete=off><h2>The collection</h2><div class=collectionActions><button id=randomPick class=pill onclick="randomProfile()" title="Choose another variety from the current results">Random</button><button id=clearCollection hidden class=pill onclick="clearQuick()" title="Clear all filters">Clear ×</button></div><div class=steps><small id=count aria-live=polite></small>　<button onclick="step(-1)" aria-label="Previous">←</button><button onclick="step(1)" aria-label="Next">→</button></div><button class=aboutBtn aria-label="About" onclick="showAbout()">About</button><button id=historyBtn onclick="location.hash='history'">History</button><button class="pill bright" onclick="openWheel()">Wheel</button></footer><div id=strip><button id=pinned class="card on" aria-current="true" onclick="go(index);window.scrollTo(0,0)"><img alt=""><b><small></small><span></span></b></button><div id=lane><div id=belt></div></div></div><div hidden id=empty>No matching varieties. <button class=link onclick="clearQuick()">Clear search</button></div></section>
 <main><article><label id=meta></label><h1></h1><div id=sub style="margin-bottom:18px"></div><nav></nav><div id=content></div><a id=source target=_blank rel=noopener>Read cultivar source ↗</a></article>
 <figure><div id=tree hidden aria-label="Family tree"><div class=filters><button id=backBranch aria-label="Back" class=pill onclick="treeBack()">←<span> Back</span></button><select aria-label="Branches" onchange="branch=this.value;drawTree()"><option value=both>Both</option><option value=up>Parents</option><option value=down>Children</option></select><select aria-label="Generations" onchange="levels=+this.value;drawTree()"><option value=1 selected>1 gen</option><option value=2>2 gen</option><option value=3>3 gen</option><option value=4>4 gen</option><option value=5>5 gen</option></select><select id=branchJump aria-label="Explore extra parent records" onchange="if(this.value){branch='both';document.querySelector('#tree select').value=branch;refocus(+this.value);this.value=''}"></select><button id=openEntry class="pill bright" onclick="openFocused()"></button><div class=treeZoom><button id=lessTree aria-label="Zoom lineage out" onclick="zoomTree(.8)">−</button><button id=fitTree title="Fit whole tree" aria-label="Fit whole tree" onclick="fitTree()">Fit</button><button id=moreTree aria-label="Zoom lineage in" onclick="zoomTree(1.25)">+</button></div></div>
 <div id=viewport tabindex=0><div id=treeStage><div id=map></div></div></div><div id=branchNote></div></div><div id=sensory></div><div id=photo hidden></div><div id=ring></div><div class=modes></div><canvas width=780 height=780 tabindex=0 aria-label="Illustrative 3D flower. Drag or use arrow keys to rotate."></canvas><small></small><div class=controls><button id=spin aria-label="Pause rotation">Ⅱ</button><button onclick="scaleBy(-.15)" aria-label="Zoom out">−</button><button onclick="scaleBy(.15)" aria-label="Zoom in">+</button><button id="detailsToggle" aria-controls="sensory">i</button></div></figure></main>
@@ -7045,6 +7051,13 @@ function panel(i){
  ][i]
 }
 let shown=numbered.slice(),scope=null,criteria=null
+function randomProfile(){
+ const choices=shown.filter(id=>id!==index)
+ if(choices.length)go(choices[Math.floor(Math.random()*choices.length)])
+}
+function updateRandom(){
+ $('#randomPick').disabled=!shown.some(id=>id!==index)
+}
 function quickFilter(){
  const clean=s=>(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'')
  const q=clean($('#quick').value)
@@ -7057,7 +7070,7 @@ function quickFilter(){
  $('#clearCollection').hidden=!q&&!scope
  $('#empty').hidden=shown.length!==0
  strip.hidden=!shown.length
- syncBelt()
+ updateRandom();syncBelt()
 }
 function clearQuick(){scope=criteria=null;$('#refine').classList.toggle('active',false);$('#quick').value='';quickFilter()}
 $('#quick').oninput=quickFilter
@@ -7072,7 +7085,7 @@ function go(i){
  $('h1').textContent=d.name;$('#sub').innerHTML=facetTag('type',d.type)+'　·　'+d.origin.split(', ').map(n=>facetTag('origin',n)).join(', ')
  $('#source').href=d.source||'https://www.leafly.com/strains/'+d.slug
  panel(tab)
- syncBelt()
+ updateRandom();syncBelt()
  if(location.hash!=='#'+d.slug)location.hash=d.slug
 }
 function step(d){
@@ -7100,5 +7113,17 @@ function routeAtlas(){
 onhashchange=()=>{if(location.hash==='#history'||!$('#historyPage').hidden||hashIndex()!==index)routeAtlas()}
 if(typeof window!=="undefined")treeGestures()
 installWheel();$('#ring').innerHTML=grove();view(0);quickFilter();routeAtlas();requestAnimationFrame(draw)
+
+// Reveal the already-sized collection without shifting the viewer or its belt.
+function introduceAtlas(){
+ const mast=$('.mast'),bar=mast.parentElement
+ if(reduced()||location.hash==='#history'||!bar?.animate)return
+ const bottom=Math.max(0,bar.getBoundingClientRect().bottom-mast.getBoundingClientRect().bottom-4)
+ bar.animate([{clipPath:'inset(0 0 '+bottom+'px 0)',opacity:.83},
+  {clipPath:'inset(0 0 0px 0)',opacity:1}],
+  {duration:290,easing:'cubic-bezier(.22,.72,.2,1)'})
+ $('main').animate([{opacity:0},{opacity:1}],{duration:320,delay:85,fill:'backwards',easing:'ease-out'})
+}
+introduceAtlas()
 
 </script></html>
